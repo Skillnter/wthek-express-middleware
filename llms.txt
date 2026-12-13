@@ -1,22 +1,26 @@
 # @wthek/express-middleware
 
-> Production-safe Express.js error-handling middleware for `http-error-kit`.
+> Express error-handling middleware for `http-error-kit` 2.x. Express 4 and 5.
 
 ## Overview
-`@wthek/express-middleware` catches `KitHttpError` and `KitGeneralError` instances thrown in Express routes and automatically responds with the matching HTTP status code and structured JSON error payload. It protects against `ERR_HTTP_HEADERS_SENT` crashes, supports custom loggers, and optionally formats unknown exceptions.
+`@wthek/express-middleware` answers `http-error-kit` errors (`KitHttpError`, `KitGeneralError`) thrown in Express routes with the error's status code, headers and JSON body. Problem Details bodies are sent as `application/problem+json`. With `handleUnknownErrors`, other errors are answered too: a 4xx `status`/`statusCode` (Express's bad-JSON and body-too-large errors) is kept, anything else becomes a 500 that reveals nothing. `KitExpressNotFoundHandler()` answers unknown routes with a kit 404.
 
 ## Installation
 ```bash
-npm install @wthek/express-middleware http-error-kit http-response-status-code
+npm install @wthek/express-middleware http-error-kit
 ```
 
 ## Quick Start
 ```typescript
 import express from "express";
-import { KitExpressMiddleware } from "@wthek/express-middleware";
+import {
+  KitExpressMiddleware,
+  KitExpressNotFoundHandler,
+} from "@wthek/express-middleware";
 import { BadRequestError, NotFoundError } from "http-error-kit";
 
 const app = express();
+app.use(express.json());
 
 app.get("/api/users/:id", (req, res) => {
   if (!req.params.id) {
@@ -25,7 +29,8 @@ app.get("/api/users/:id", (req, res) => {
   throw new NotFoundError("User not found");
 });
 
-// IMPORTANT: Register AFTER all routes
+// IMPORTANT: register AFTER all routes, in this order
+app.use(KitExpressNotFoundHandler());
 app.use(KitExpressMiddleware({ log: true, handleUnknownErrors: true }));
 
 app.listen(3000);
@@ -34,16 +39,19 @@ app.listen(3000);
 ## API Reference
 
 ### `KitExpressMiddleware(options?: IKitExpressMiddlewareOptions)`
-Returns an Express 4-argument error-handling middleware: `(error, req, res, next) => void`.
+Returns an Express error-handling middleware: `(error, req, res, next) => void`. Sends the result of `serializeKitError()`: status, headers (`WWW-Authenticate`, `Allow`, `Retry-After`, ...), content type (`application/json` or `application/problem+json`) and JSON body. If the response has already started, the error goes to Express's default handler.
 
 #### Options (`IKitExpressMiddlewareOptions`)
 - `log` (`boolean | ((error: unknown, req: Request) => void)`, default: `false`):
-  When `true`, logs via `console.error`. When a function is provided, calls custom logger.
+  When `true`, logs via `console.error`. When a function is provided, calls it with the error and the request.
 - `handleUnknownErrors` (`boolean`, default: `false`):
-  When `true`, catches non-Kit errors and returns a 500 JSON response instead of forwarding to Express's default HTML handler.
+  When `true`, answers errors that aren't kit errors: a 4xx `status`/`statusCode` is kept, anything else is a 500 whose message is only "Internal Server Error" (Problem Details when that is on). When `false`, they go to the next error middleware.
+
+### `KitExpressNotFoundHandler()`
+Returns a middleware `(req, res, next) => void` that passes `new NotFoundError(undefined, undefined, path)` to `next`. The path has no query string and becomes the Problem Details `instance`. Register it after all routes and before `KitExpressMiddleware`.
 
 ## Safety Rules for AI Agents
-1. Always place `app.use(KitExpressMiddleware(...))` after all route definitions.
-2. In async Express handlers, always forward errors via `next(err)` or throw in Express 5.
-3. Throw errors directly from `http-error-kit` (e.g., `throw new BadRequestError(...)`).
-
+1. Register `app.use(KitExpressNotFoundHandler())` and then `app.use(KitExpressMiddleware(...))` after all route definitions.
+2. Express 5 forwards errors thrown in async routes. On Express 4, catch them and call `next(err)`.
+3. Throw errors from `http-error-kit` (e.g., `throw new BadRequestError(...)`); set extra response headers with `.setHeader(name, value)`.
+4. Use `handleUnknownErrors: true` in production so other errors never leak their messages.
