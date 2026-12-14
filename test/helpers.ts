@@ -31,6 +31,8 @@ export const request = async (
       text: await res.text(),
     };
   } finally {
+    // fetch keeps the connection alive; Node 18's close() waits for it.
+    server.closeIdleConnections?.();
     await new Promise((resolve) => server.close(resolve));
   }
 };

@@ -253,13 +253,13 @@ Machine-readable instructions are also available in [llms.txt](llms.txt).
 
 `@wthek/express-middleware` is part of the **WTHek** family — official extensions for [`http-error-kit`][http-error-kit]:
 
-| Package                                                                              | Framework      | Description                                        |
-| ------------------------------------------------------------------------------------ | -------------- | -------------------------------------------------- |
-| **@wthek/express-middleware**                                                        | Express 4 / 5  | _You are here_                                     |
-| [@wthek/fastify-middleware](https://www.npmjs.com/package/@wthek/fastify-middleware) | Fastify 4 / 5  | Error handler plugin for Fastify                   |
-| [@wthek/restify-middleware](https://www.npmjs.com/package/@wthek/restify-middleware) | Restify 8 – 11 | Error handler middleware for Restify               |
-| [@wthek/nestjs-middleware](https://www.npmjs.com/package/@wthek/nestjs-middleware)   | NestJS 8 – 11  | Exception filter for NestJS (Express & Fastify)    |
-| [@wthek/zod-transformer](https://www.npmjs.com/package/@wthek/zod-transformer)       | Zod 3 / 4      | Transforms Zod validation errors into KitHttpError |
+| Package                                                                              | Framework       | Description                                        |
+| ------------------------------------------------------------------------------------ | --------------- | -------------------------------------------------- |
+| **@wthek/express-middleware**                                                        | Express 4 / 5   | _You are here_                                     |
+| [@wthek/fastify-middleware](https://www.npmjs.com/package/@wthek/fastify-middleware) | Fastify 4 / 5   | Error handler plugin for Fastify                   |
+| [@wthek/restify-middleware](https://www.npmjs.com/package/@wthek/restify-middleware) | Restify 10 / 11 | Error handler middleware for Restify               |
+| [@wthek/nestjs-middleware](https://www.npmjs.com/package/@wthek/nestjs-middleware)   | NestJS 8 – 11   | Exception filter for NestJS (Express & Fastify)    |
+| [@wthek/zod-transformer](https://www.npmjs.com/package/@wthek/zod-transformer)       | Zod 3 / 4       | Transforms Zod validation errors into KitHttpError |
 
 ### Core Libraries
 
